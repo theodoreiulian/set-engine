@@ -12,12 +12,13 @@ It uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) under the hood, and [spotdl](
 
 ## What it does
 
-SetEngine has four areas:
+SetEngine has five areas:
 
 1. **Download.** Paste a link to a song, playlist, or album from YouTube, YouTube Music, Spotify, SoundCloud, Deezer, or Tidal and it downloads MP3s. It works out the source and whether it's a single track or a full list from the link itself.
 2. **Set Extraction** (beta). Paste a link to a recorded YouTube or SoundCloud DJ set and it identifies the tracks that were played, then lets you download each one or grab the whole set.
 3. **Set Maker.** Analyze a folder of your music for BPM and key, rate your tracks, and build a setlist that's ordered to mix in key. Import and export playlist files.
 4. **Match Maker.** Load in your library and get mixing suggestions for any track you pick. Tier 1 is the same key, Tier 2 is one semitone away, and you choose how far apart the BPMs are allowed to be.
+5. **Crate Sorter.** Load one or more folders of local audio, pick destination folders ("crates"), and step through each track with a seekable player and keyboard shortcuts, copying tracks into the crates you choose without moving or deleting the originals.
 
 ## Features
 
@@ -29,6 +30,7 @@ SetEngine has four areas:
 - **BPM and key detection.** It works out the BPM and key of your local files right on your computer, double-checks the BPM against Deezer's free database, and writes both into the file's tags.
 - **Match Maker.** Pick a track and see what mixes well in key, grouped by how close the keys sit on the Camelot wheel and filtered by how far apart the BPMs can be.
 - **Set Maker.** Build setlists where every transition stays in key, star-rate your tracks, and import or export playlist files.
+- **Crate Sorter.** Work through local audio folders in alphabetical order with a seekable player and keyboard shortcuts, copying tracks non-destructively into destination crates.
 
 ## Install on macOS
 
@@ -129,6 +131,7 @@ This path is configured in `forge.config.js` but **has not been run yet**, becau
 3. **Set Extraction.** Paste a set link, let it work out the tracklist, then download individual tracks or the whole set.
 4. **Set Maker.** Analyze a folder for BPM and key, rate your tracks, and build a setlist that's ordered to mix in key.
 5. **Match Maker.** Load your library and see what mixes with any track.
+6. **Crate Sorter.** Load folders of local audio, pick destination crates, listen through your tracks, and copy each one into the crates you choose.
 
 Where downloads get saved is set right on the Download page. Everything else lives in **Settings**:
 
@@ -155,13 +158,12 @@ Electron app with strict context isolation across three tiers:
 Key modules:
 
 - `ytdlp-wrapper.js` / `spotdl-wrapper.js`: the only modules that spawn the binaries; shared output-filename templating
-- `catalog-sources.js` / `catalog-wrapper.js`: read what a Deezer or Tidal link names, then match, verify, download, and tag that recording from YouTube or SoundCloud
+- `catalog-sources.js` / `catalog-wrapper.js`: read what a Deezer, Tidal, or (when `spotdl` is not installed) Spotify link names, then match, verify, download, and tag that recording from YouTube or SoundCloud
 - `download-manager.js`: download queue and concurrency (engine chosen per item's source)
 - `extraction-manager.js` + `set-extractor.js`: the Set Extraction job system and per-job pipeline
 - `shazam/`: on-device fingerprinting + the recognition lookup
 - `tracklist-sources.js`: pulls a published tracklist out of YouTube chapters / comments and YouTube or SoundCloud descriptions
-- `segmenter.js`: finds the transitions in a set so recognition only probes once or twice per track
-- `track-match.js`: resolves a recognized "Artist Title" to a concrete YouTube URL
+- `track-match.js`: resolves a recognized or catalog "Artist Title" to ranked, verified candidates across YouTube Music, YouTube, and SoundCloud so failed downloads can fall back to another verified source
 - `key-bpm-detector.js` / `audio-analyzer.js` / `dsp.js`: offline BPM and key detection and feature extraction
 - `set-maker.js`: harmonic-mixing setlist algorithm
 - `sources.js`: URL classification. `stream-resolver.js`: remote audio preview protocol
